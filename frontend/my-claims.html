@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Claims | CampusFind</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #080d16;
+            color: white;
+        }
+
+        nav {
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #253447;
+        }
+
+        nav a {
+            color: #00e0c6;
+            text-decoration: none;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1100px;
+            margin: 40px auto;
+        }
+
+        h1 {
+            font-size: 35px;
+        }
+
+        .subtitle {
+            color: #9ba8b7;
+            margin-bottom: 30px;
+        }
+
+        .claims-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .claim-card {
+            background: #111b28;
+            border: 1px solid #293849;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .claim-card h3 {
+            margin-top: 0;
+            color: #00e0c6;
+        }
+
+        .claim-card p {
+            color: #b0bdca;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .Pending {
+            background: #453714;
+            color: #ffd966;
+        }
+
+        .Approved {
+            background: #123e2b;
+            color: #55e69a;
+        }
+
+        .Rejected {
+            background: #481f27;
+            color: #ff8797;
+        }
+
+        .empty {
+            color: #9ba8b7;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .refresh-btn {
+            background: #00e0c6;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        @media(max-width:600px) {
+            .container {
+                width: 92%;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <strong style="font-size:23px;color:#00e0c6;">CampusFind</strong>
+    <a href="dashboard.html">← Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <h1>My Claims</h1>
+
+    <p class="subtitle">
+        Track the status of your submitted item claims.
+    </p>
+
+    <button class="refresh-btn" onclick="loadClaims()">
+        Refresh Claims
+    </button>
+
+    <div class="claims-grid" id="claimsContainer">
+        <p class="empty">Loading your claims...</p>
+    </div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:3000/api/claims";
+
+const token = localStorage.getItem("token");
+
+const claimsContainer = document.getElementById("claimsContainer");
+
+if (!token) {
+    alert("Please login first.");
+    window.location.href = "login.html";
+}
+
+async function loadClaims() {
+
+    try {
+
+        const response = await fetch(`${API}/my`, {
+            headers: {
+                "Authorization": `Bearer ${token}`
+            }
+        });
+
+        const claims = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Unable to load claims");
+        }
+
+        if (!Array.isArray(claims) || claims.length === 0) {
+
+            claimsContainer.innerHTML = `
+                <p class="empty">
+                    You haven't submitted any claims yet.
+                    <br><br>
+                    <a href="explore.html" style="color:#00e0c6;">
+                        Explore items
+                    </a>
+                </p>
+            `;
+
+            return;
+        }
+
+        claimsContainer.innerHTML = claims.map(claim => {
+
+            const item = claim.item || {};
+
+            const status = claim.status || "Pending";
+
+            return `
+                <div class="claim-card">
+
+                    <h3>${item.itemName || "Item"}</h3>
+
+                    <p>
+                        <strong>Category:</strong>
+                        ${item.category || "N/A"}
+                    </p>
+
+                    <p>
+                        <strong>Location:</strong>
+                        ${item.location || "N/A"}
+                    </p>
+
+                    <p>
+                        <strong>My Message:</strong>
+                        ${claim.message || "No message"}
+                    </p>
+
+                    <p>
+                        <strong>Submitted:</strong>
+                        ${claim.createdAt
+                            ? new Date(claim.createdAt).toLocaleDateString()
+                            : "N/A"}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="status ${status}">
+                            ${status}
+                        </span>
+                    </p>
+
+                </div>
+            `;
+
+        }).join("");
+
+    } catch (error) {
+
+        claimsContainer.innerHTML = `
+            <p class="empty">
+                Unable to load claims. Please check your server.
+            </p>
+        `;
+
+    }
+
+}
+
+loadClaims();
+
+</script>
+
+</body>
+</html>

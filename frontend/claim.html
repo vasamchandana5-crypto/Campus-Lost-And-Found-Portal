@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Claim Item | CampusFind</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            margin: 0;
+            background: #080d16;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        nav {
+            padding: 20px 7%;
+            border-bottom: 1px solid #253447;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        nav a {
+            color: #00e0c6;
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 25px;
+        }
+
+        .card {
+            background: #111b28;
+            border: 1px solid #293849;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        h1 {
+            font-size: 30px;
+        }
+
+        p {
+            color: #a7b3c2;
+        }
+
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 14px;
+            margin: 10px 0 20px;
+            background: #080d16;
+            border: 1px solid #293849;
+            color: white;
+            border-radius: 8px;
+        }
+
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #00e0c6;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #42d9ff;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .item-details {
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #172333;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <strong style="color:#00e0c6;font-size:22px;">CampusFind</strong>
+    <a href="explore.html">← Back to Explore</a>
+</nav>
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>Claim This Item</h1>
+
+        <p>Provide details to help verify that this item belongs to you.</p>
+
+        <div class="item-details" id="itemDetails">
+            Loading item details...
+        </div>
+
+        <form id="claimForm">
+
+            <label>Your Claim Message</label>
+
+            <textarea
+                id="claimMessage"
+                placeholder="Describe the item and provide details to prove it belongs to you..."
+                required
+            ></textarea>
+
+            <button type="submit">Submit Claim</button>
+
+        </form>
+
+        <p id="message"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:3000/api";
+
+const token = localStorage.getItem("token");
+
+const itemId = new URLSearchParams(window.location.search)
+    .get("itemId");
+
+const itemDetails = document.getElementById("itemDetails");
+const claimForm = document.getElementById("claimForm");
+const message = document.getElementById("message");
+
+if (!token) {
+    alert("Please login first.");
+    window.location.href = "login.html";
+}
+
+async function loadItem() {
+
+    try {
+
+        const response = await fetch(`${API}/items/${itemId}`);
+
+        const item = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Item not found");
+        }
+
+        itemDetails.innerHTML = `
+            <h3>${item.itemName}</h3>
+            <p>Category: ${item.category}</p>
+            <p>Location: ${item.location}</p>
+            <p>Type: ${item.listingType}</p>
+        `;
+
+    } catch (error) {
+
+        itemDetails.innerHTML = "Unable to load item details.";
+
+    }
+
+}
+
+claimForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const claimMessage = document.getElementById("claimMessage").value;
+
+    try {
+
+        const response = await fetch(`${API}/claims/${itemId}`, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+
+            body: JSON.stringify({
+                message: claimMessage
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+
+            message.style.color = "#00e0c6";
+            message.textContent = "Claim submitted successfully!";
+
+            claimForm.reset();
+
+        } else {
+
+            message.style.color = "#ff6b6b";
+            message.textContent = data.message || "Claim submission failed.";
+
+        }
+
+    } catch (error) {
+
+        message.style.color = "#ff6b6b";
+        message.textContent = "Server connection failed.";
+
+    }
+
+});
+
+loadItem();
+
+</script>
+
+</body>
+</html>

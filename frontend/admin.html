@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard | CampusFind</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #080d16;
+    color: white;
+}
+
+nav {
+    padding: 20px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #101925;
+    border-bottom: 1px solid #263649;
+}
+
+.logo {
+    font-size: 23px;
+    font-weight: bold;
+    color: #00e0c6;
+}
+
+nav a {
+    color: #00e0c6;
+    text-decoration: none;
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 35px auto;
+}
+
+h1 {
+    font-size: 32px;
+}
+
+.subtitle {
+    color: #9ba8b7;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 18px;
+    margin: 30px 0;
+}
+
+.stat-card {
+    background: #111b28;
+    padding: 24px;
+    border: 1px solid #263649;
+    border-radius: 14px;
+}
+
+.stat-card p {
+    color: #9ba8b7;
+}
+
+.stat-card h2 {
+    color: #00e0c6;
+    font-size: 30px;
+}
+
+.tabs {
+    display: flex;
+    gap: 12px;
+    margin: 25px 0;
+    flex-wrap: wrap;
+}
+
+.tab-btn {
+    background: #172333;
+    color: white;
+    border: 1px solid #293849;
+    padding: 12px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    background: #00e0c6;
+    color: #080d16;
+    font-weight: bold;
+}
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.card {
+    background: #111b28;
+    border: 1px solid #263649;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 18px;
+}
+
+.card h3 {
+    color: #00e0c6;
+}
+
+.card p {
+    color: #b0bdca;
+    line-height: 1.6;
+}
+
+.badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    background: #233448;
+    display: inline-block;
+}
+
+.Pending {
+    background: #453714;
+    color: #ffd966;
+}
+
+.Approved {
+    background: #123e2b;
+    color: #55e69a;
+}
+
+.Rejected {
+    background: #481f27;
+    color: #ff8797;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+button.action {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.approve {
+    background: #00e0c6;
+    color: #071019;
+}
+
+.reject {
+    background: #ff6478;
+    color: white;
+}
+
+.delete {
+    background: #ff6478;
+    color: white;
+}
+
+.refresh {
+    background: #42d9ff;
+    color: #071019;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.empty {
+    padding: 35px;
+    color: #9ba8b7;
+    text-align: center;
+}
+
+#message {
+    margin: 15px 0;
+}
+
+@media(max-width:600px) {
+    .container {
+        width: 94%;
+    }
+
+    h1 {
+        font-size: 27px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">CampusFind | Admin</div>
+    <a href="dashboard.html">Back to Dashboard</a>
+</nav>
+
+<div class="container">
+
+    <h1>Admin Dashboard</h1>
+    <p class="subtitle">Manage listings and review submitted claims.</p>
+
+    <div id="message"></div>
+
+    <div class="stats">
+
+        <div class="stat-card">
+            <p>Total Items</p>
+            <h2 id="totalItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Lost Items</p>
+            <h2 id="lostItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Found Items</p>
+            <h2 id="foundItems">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Claims</p>
+            <h2 id="totalClaims">0</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Pending Claims</p>
+            <h2 id="pendingClaims">0</h2>
+        </div>
+
+    </div>
+
+    <button class="refresh" onclick="loadDashboard()">
+        Refresh Dashboard
+    </button>
+
+    <div class="tabs">
+
+        <button class="tab-btn active" onclick="showSection('claims', this)">
+            Manage Claims
+        </button>
+
+        <button class="tab-btn" onclick="showSection('items', this)">
+            Manage Items
+        </button>
+
+    </div>
+
+    <div id="claimsSection" class="section active">
+        <h2>Submitted Claims</h2>
+        <div id="claimsContainer"></div>
+    </div>
+
+    <div id="itemsSection" class="section">
+        <h2>Reported Items</h2>
+        <div id="itemsContainer"></div>
+    </div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:3000/api";
+
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+const claimsContainer = document.getElementById("claimsContainer");
+const itemsContainer = document.getElementById("itemsContainer");
+const message = document.getElementById("message");
+
+if (!token) {
+    alert("Please login first.");
+    window.location.href = "login.html";
+}
+
+// Admin role check
+if (user.role !== "admin") {
+    alert("Access denied. Admin only.");
+    window.location.href = "dashboard.html";
+}
+
+function showSection(section, button) {
+
+    document.querySelectorAll(".section").forEach(s => {
+        s.classList.remove("active");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.remove("active");
+    });
+
+    document.getElementById(section + "Section").classList.add("active");
+    button.classList.add("active");
+}
+
+async function fetchAPI(url, options = {}) {
+
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`,
+            ...(options.headers || {})
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Request failed");
+    }
+
+    return data;
+}
+
+async function loadDashboard() {
+
+    message.textContent = "";
+
+    try {
+
+        const [itemsData, claimsData] = await Promise.all([
+            fetchAPI(`${API}/items`),
+            fetchAPI(`${API}/claims`)
+        ]);
+
+        const items = Array.isArray(itemsData)
+            ? itemsData
+            : itemsData.items || [];
+
+        const claims = Array.isArray(claimsData)
+            ? claimsData
+            : claimsData.claims || [];
+
+        document.getElementById("totalItems").textContent = items.length;
+
+        document.getElementById("lostItems").textContent =
+            items.filter(item => item.listingType === "Lost").length;
+
+        document.getElementById("foundItems").textContent =
+            items.filter(item => item.listingType === "Found").length;
+
+        document.getElementById("totalClaims").textContent = claims.length;
+
+        document.getElementById("pendingClaims").textContent =
+            claims.filter(claim => claim.status === "Pending").length;
+
+        displayClaims(claims);
+        displayItems(items);
+
+    } catch (error) {
+
+        message.style.color = "#ff6478";
+        message.textContent = error.message;
+
+    }
+
+}
+
+function displayClaims(claims) {
+
+    if (claims.length === 0) {
+        claimsContainer.innerHTML =
+            "<p class='empty'>No claims submitted yet.</p>";
+        return;
+    }
+
+    claimsContainer.innerHTML = claims.map(claim => {
+
+        const item = claim.item || {};
+        const claimant = claim.claimant || {};
+        const status = claim.status || "Pending";
+
+        return `
+        <div class="card">
+
+            <h3>${item.itemName || "Item"}</h3>
+
+            <p><strong>Claimant:</strong>
+                ${claimant.name || "Unknown user"}
+            </p>
+
+            <p><strong>Email:</strong>
+                ${claimant.email || "N/A"}
+            </p>
+
+            <p><strong>Item Location:</strong>
+                ${item.location || "N/A"}
+            </p>
+
+            <p><strong>Claim Message:</strong>
+                ${claim.message || "No message"}
+            </p>
+
+            <p><strong>Status:</strong>
+                <span class="badge ${status}">
+                    ${status}
+                </span>
+            </p>
+
+            <div class="actions">
+
+                ${
+                    status === "Pending"
+                    ? `
+                    <button class="action approve"
+                        onclick="updateClaim('${claim._id}', 'Approved')">
+                        Approve
+                    </button>
+
+                    <button class="action reject"
+                        onclick="updateClaim('${claim._id}', 'Rejected')">
+                        Reject
+                    </button>
+                    `
+                    : `<p>Claim already reviewed.</p>`
+                }
+
+            </div>
+
+        </div>
+        `;
+
+    }).join("");
+
+}
+
+function displayItems(items) {
+
+    if (items.length === 0) {
+        itemsContainer.innerHTML =
+            "<p class='empty'>No items available.</p>";
+        return;
+    }
+
+    itemsContainer.innerHTML = items.map(item => {
+
+        return `
+        <div class="card">
+
+            <h3>${item.itemName}</h3>
+
+            <p><strong>Type:</strong> ${item.listingType}</p>
+
+            <p><strong>Category:</strong> ${item.category}</p>
+
+            <p><strong>Location:</strong> ${item.location}</p>
+
+            <p><strong>Status:</strong> ${item.status || "Available"}</p>
+
+            <p><strong>Description:</strong> ${item.description || "N/A"}</p>
+
+            <button class="action delete"
+                onclick="deleteItem('${item._id}')">
+                Delete Item
+            </button>
+
+        </div>
+        `;
+
+    }).join("");
+
+}
+
+async function updateClaim(claimId, status) {
+
+    const confirmAction = confirm(
+        `Are you sure you want to ${status.toLowerCase()} this claim?`
+    );
+
+    if (!confirmAction) return;
+
+    try {
+
+        await fetchAPI(`${API}/claims/${claimId}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status })
+        });
+
+        message.style.color = "#00e0c6";
+        message.textContent = `Claim ${status} successfully!`;
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        message.style.color = "#ff6478";
+        message.textContent = error.message;
+
+    }
+
+}
+
+async function deleteItem(itemId) {
+
+    const confirmAction = confirm("Delete this item permanently?");
+
+    if (!confirmAction) return;
+
+    try {
+
+        await fetchAPI(`${API}/items/${itemId}`, {
+            method: "DELETE"
+        });
+
+        message.style.color = "#00e0c6";
+        message.textContent = "Item deleted successfully.";
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        message.style.color = "#ff6478";
+        message.textContent = error.message;
+
+    }
+
+}
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>

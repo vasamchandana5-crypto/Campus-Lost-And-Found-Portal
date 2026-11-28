@@ -1,0 +1,337 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Items | CampusFind</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        body {
+            background: #080d16;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+
+        nav {
+            padding: 20px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #202b38;
+        }
+
+        .logo {
+            color: #00e0c6;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        nav a {
+            color: #ccc;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .container {
+            width: 86%;
+            margin: 40px auto;
+        }
+
+        h1 {
+            font-size: 36px;
+        }
+
+        .subtitle {
+            color: #9ba8b7;
+            margin-bottom: 30px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        input, select {
+            background: #111b28;
+            color: white;
+            border: 1px solid #293849;
+            padding: 14px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 22px;
+        }
+
+        .item-card {
+            background: #111b28;
+            border: 1px solid #253447;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .item-card img {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            background: #1b2735;
+        }
+
+        .item-content {
+            padding: 20px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #073e38;
+            color: #00e0c6;
+            font-size: 12px;
+        }
+
+        .item-content h3 {
+            margin-top: 15px;
+        }
+
+        .item-content p {
+            color: #a7b3c2;
+            font-size: 14px;
+        }
+
+        .claim-btn {
+            width: 100%;
+            background: #00e0c6;
+            color: #071019;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .claim-btn:hover {
+            background: #42d9ff;
+        }
+
+        .message {
+            text-align: center;
+            color: #9ba8b7;
+            padding: 40px;
+        }
+
+        @media(max-width:600px) {
+            nav {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <div class="logo">CampusFind</div>
+
+    <div>
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="report-item.html">Report Item</a>
+    </div>
+</nav>
+
+<div class="container">
+
+    <h1>Explore Items</h1>
+
+    <p class="subtitle">
+        Search and discover lost or found items on campus.
+    </p>
+
+    <div class="filters">
+
+        <input
+            type="text"
+            id="search"
+            placeholder="Search items..."
+        >
+
+        <select id="typeFilter">
+            <option value="">All Items</option>
+            <option value="Lost">Lost Items</option>
+            <option value="Found">Found Items</option>
+        </select>
+
+        <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Mobile">Mobile</option>
+            <option value="Books">Books</option>
+            <option value="Bags">Bags</option>
+            <option value="Wallet">Wallet</option>
+            <option value="Keys">Keys</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Accessories">Accessories</option>
+            <option value="Documents">Documents</option>
+            <option value="Other">Other</option>
+        </select>
+
+    </div>
+
+    <div class="items-grid" id="itemsContainer">
+        <p class="message">Loading items...</p>
+    </div>
+
+</div>
+
+<script>
+
+const API = "http://localhost:3000/api/items";
+
+const itemsContainer = document.getElementById("itemsContainer");
+const searchInput = document.getElementById("search");
+const typeFilter = document.getElementById("typeFilter");
+const categoryFilter = document.getElementById("categoryFilter");
+
+let allItems = [];
+
+async function loadItems() {
+
+    try {
+
+        const response = await fetch(API);
+        const data = await response.json();
+
+        allItems = Array.isArray(data) ? data : data.items || [];
+
+        displayItems(allItems);
+
+    } catch (error) {
+
+        itemsContainer.innerHTML =
+            "<p class='message'>Unable to load items. Please check your backend.</p>";
+
+    }
+}
+
+function displayItems(items) {
+
+    if (items.length === 0) {
+
+        itemsContainer.innerHTML =
+            "<p class='message'>No items found.</p>";
+
+        return;
+    }
+
+    itemsContainer.innerHTML = items.map(item => {
+
+        const image = item.image ||
+            "https://placehold.co/600x400/111b28/00e0c6?text=CampusFind";
+
+        return `
+        <div class="item-card">
+
+            <img src="${image}" alt="Item image">
+
+            <div class="item-content">
+
+                <span class="badge">${item.listingType || "Item"}</span>
+
+                <h3>${item.itemName}</h3>
+
+                <p>${item.category || "Other"}</p>
+
+                <p>📍 ${item.location || "Location not specified"}</p>
+
+                <p>${item.description || "No description available"}</p>
+
+                <p>📅 ${item.date ? new Date(item.date).toLocaleDateString() : "Date not specified"}</p>
+
+                <button class="claim-btn"
+                    onclick="claimItem('${item._id}')">
+                    Claim Item
+                </button>
+
+            </div>
+        </div>
+        `;
+
+    }).join("");
+
+}
+
+function filterItems() {
+
+    const search = searchInput.value.toLowerCase();
+    const type = typeFilter.value;
+    const category = categoryFilter.value;
+
+    const filtered = allItems.filter(item => {
+
+        const matchesSearch =
+            item.itemName?.toLowerCase().includes(search) ||
+            item.description?.toLowerCase().includes(search) ||
+            item.location?.toLowerCase().includes(search);
+
+        const matchesType =
+            !type || item.listingType === type;
+
+        const matchesCategory =
+            !category || item.category === category;
+
+        return matchesSearch && matchesType && matchesCategory;
+
+    });
+
+    displayItems(filtered);
+
+}
+
+function claimItem(itemId) {
+
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+
+        alert("Please login to claim an item.");
+
+        window.location.href = "login.html";
+
+        return;
+    }
+
+    window.location.href = `claim.html?itemId=${itemId}`;
+
+}
+
+searchInput.addEventListener("input", filterItems);
+typeFilter.addEventListener("change", filterItems);
+categoryFilter.addEventListener("change", filterItems);
+
+loadItems();
+
+</script>
+
+</body>
+</html>
