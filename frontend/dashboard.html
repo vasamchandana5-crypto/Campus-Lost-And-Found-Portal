@@ -36,8 +36,6 @@ body {
     min-height: 100vh;
 }
 
-/* SIDEBAR */
-
 .sidebar {
     width: 245px;
     background: #0c131d;
@@ -99,8 +97,6 @@ body {
     font-size: 14px;
 }
 
-/* MAIN */
-
 .main {
     flex: 1;
     min-width: 0;
@@ -155,8 +151,6 @@ body {
     margin: auto;
 }
 
-/* WELCOME */
-
 .welcome {
     display: flex;
     justify-content: space-between;
@@ -191,8 +185,6 @@ body {
     white-space: nowrap;
 }
 
-/* STATS */
-
 .stats {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -218,8 +210,6 @@ body {
     color: var(--teal);
     font-size: 32px;
 }
-
-/* QUICK ACTIONS */
 
 .section-title {
     font-family: 'Space Grotesk', sans-serif;
@@ -270,8 +260,6 @@ body {
     font-size: 13px;
     font-weight: 700;
 }
-
-/* RECENT ITEMS */
 
 .items-grid {
     display: grid;
@@ -337,8 +325,6 @@ body {
     color: var(--muted);
 }
 
-/* FOOTER */
-
 .footer {
     padding: 30px 35px;
     color: #607486;
@@ -346,8 +332,6 @@ body {
     border-top: 1px solid var(--border);
     margin-top: 40px;
 }
-
-/* RESPONSIVE */
 
 @media(max-width: 950px) {
     .sidebar {
@@ -437,8 +421,6 @@ body {
 
 <div class="layout">
 
-    <!-- SIDEBAR -->
-
     <aside class="sidebar">
 
         <a href="index.html" class="logo">
@@ -485,9 +467,6 @@ body {
 
     </aside>
 
-
-    <!-- MAIN -->
-
     <main class="main">
 
         <header class="topbar">
@@ -496,9 +475,7 @@ body {
 
             <div class="profile">
 
-                <div class="avatar" id="avatar">
-                    U
-                </div>
+                <div class="avatar" id="avatar">U</div>
 
                 <div>
                     <div class="profile-name" id="profileName">
@@ -514,10 +491,7 @@ body {
 
         </header>
 
-
         <div class="content">
-
-            <!-- WELCOME -->
 
             <section class="welcome">
 
@@ -536,9 +510,6 @@ body {
                 </a>
 
             </section>
-
-
-            <!-- STATISTICS -->
 
             <section class="stats">
 
@@ -559,60 +530,39 @@ body {
 
             </section>
 
-
-            <!-- QUICK ACTIONS -->
-
-            <h2 class="section-title">
-                Quick Actions
-            </h2>
+            <h2 class="section-title">Quick Actions</h2>
 
             <section class="actions">
 
                 <div class="action-card">
-
                     <div class="action-icon">🔍</div>
-
                     <h3>Report Lost Item</h3>
-
                     <p>
                         Lost something on campus?
                         Share the details to help find it.
                     </p>
-
                     <a href="report-item.html">
                         Report Lost Item →
                     </a>
-
                 </div>
 
-
                 <div class="action-card">
-
                     <div class="action-icon">📦</div>
-
                     <h3>Report Found Item</h3>
-
                     <p>
                         Found something belonging to someone?
                         Report it and help its owner.
                     </p>
-
                     <a href="report-item.html">
                         Report Found Item →
                     </a>
-
                 </div>
 
             </section>
 
-
-            <!-- RECENT ITEMS -->
-
             <section>
 
-                <h2 class="section-title">
-                    Recent Listings
-                </h2>
+                <h2 class="section-title">Recent Listings</h2>
 
                 <div class="items-grid" id="itemsList">
 
@@ -626,7 +576,6 @@ body {
 
         </div>
 
-
         <footer class="footer">
             CampusFind · Campus Lost & Found Portal
         </footer>
@@ -634,7 +583,6 @@ body {
     </main>
 
 </div>
-
 
 <script>
 
@@ -648,32 +596,21 @@ if (!token) {
     window.location.href = "login.html";
 }
 
-
 // ADMIN LINK
 
 if (user.role === "admin") {
-
     document.getElementById("adminLink").style.display = "flex";
-
-    document.getElementById("profileRole").textContent =
-        "Administrator";
-
+    document.getElementById("profileRole").textContent = "Administrator";
 }
-
 
 // USER DETAILS
 
 const displayName = user.name || "Student";
 
-document.getElementById("userName").textContent =
-    displayName;
-
-document.getElementById("profileName").textContent =
-    displayName;
-
+document.getElementById("userName").textContent = displayName;
+document.getElementById("profileName").textContent = displayName;
 document.getElementById("avatar").textContent =
     displayName.charAt(0).toUpperCase();
-
 
 // LOGOUT
 
@@ -687,7 +624,6 @@ document.getElementById("logoutLink").addEventListener("click", function(event) 
     window.location.href = "login.html";
 
 });
-
 
 // EMOJI
 
@@ -704,9 +640,7 @@ function getEmoji(category) {
     if (category.includes("cloth")) return "👕";
 
     return "📦";
-
 }
-
 
 // SAFE TEXT
 
@@ -721,7 +655,6 @@ function safeText(value) {
 
 }
 
-
 // LOAD ITEMS
 
 async function loadItems() {
@@ -730,14 +663,15 @@ async function loadItems() {
 
     try {
 
-        const response = await fetch("http://localhost:3000/api/items");
+        const response = await fetch(
+            "https://campus-lost-and-found-portal-40zz.onrender.com/api/items"
+        );
 
         const items = await response.json();
 
         if (!response.ok || !Array.isArray(items)) {
             throw new Error("Unable to load items");
         }
-
 
         document.getElementById("totalItems").textContent =
             items.length;
@@ -748,7 +682,6 @@ async function loadItems() {
         document.getElementById("foundItems").textContent =
             items.filter(item => item.listingType === "Found").length;
 
-
         if (items.length === 0) {
 
             itemsList.innerHTML = `
@@ -758,9 +691,7 @@ async function loadItems() {
             `;
 
             return;
-
         }
-
 
         itemsList.innerHTML = "";
 
@@ -803,6 +734,8 @@ async function loadItems() {
 
     } catch (error) {
 
+        console.error("Loading items error:", error);
+
         itemsList.innerHTML = `
             <div class="empty">
                 Unable to load items. Please check the backend server.
@@ -812,7 +745,6 @@ async function loadItems() {
     }
 
 }
-
 
 loadItems();
 
