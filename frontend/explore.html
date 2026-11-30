@@ -206,7 +206,7 @@
 
 <script>
 
-const API = "http://localhost:3000/api/items";
+const API = "https://campus-lost-and-found-portal-40zz.onrender.com/api/items";
 
 const itemsContainer = document.getElementById("itemsContainer");
 const searchInput = document.getElementById("search");
@@ -227,6 +227,8 @@ async function loadItems() {
         displayItems(allItems);
 
     } catch (error) {
+
+        console.error("Loading items error:", error);
 
         itemsContainer.innerHTML =
             "<p class='message'>Unable to load items. Please check your backend.</p>";
@@ -258,7 +260,7 @@ function displayItems(items) {
 
                 <span class="badge">${item.listingType || "Item"}</span>
 
-                <h3>${item.itemName}</h3>
+                <h3>${item.itemName || "Unnamed Item"}</h3>
 
                 <p>${item.category || "Other"}</p>
 
