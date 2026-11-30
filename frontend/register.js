@@ -1,3 +1,4 @@
+
 const registerForm = document.getElementById("registerForm");
 const message = document.getElementById("message");
 
@@ -9,13 +10,16 @@ registerForm.addEventListener("submit", async function(event) {
     const password = document.getElementById("password").value;
 
     try {
-        const response = await fetch("http://localhost:3000/api/auth/register", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ name, email, password })
-        });
+        const response = await fetch(
+            "https://campus-lost-and-found-portal-40zz.onrender.com/api/auth/register",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ name, email, password })
+            }
+        );
 
         const data = await response.json();
 
@@ -37,5 +41,6 @@ registerForm.addEventListener("submit", async function(event) {
     } catch (error) {
         message.style.color = "#ff7777";
         message.textContent = "Server connection failed. Please try again.";
+        console.error("Registration error:", error);
     }
 });
