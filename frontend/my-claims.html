@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -146,7 +147,7 @@
 
 <script>
 
-const API = "http://localhost:3000/api/claims";
+const API = "https://campus-lost-and-found-portal-40zz.onrender.com/api/claims";
 
 const token = localStorage.getItem("token");
 
@@ -158,6 +159,8 @@ if (!token) {
 }
 
 async function loadClaims() {
+
+    if (!token) return;
 
     try {
 
@@ -191,7 +194,6 @@ async function loadClaims() {
         claimsContainer.innerHTML = claims.map(claim => {
 
             const item = claim.item || {};
-
             const status = claim.status || "Pending";
 
             return `
