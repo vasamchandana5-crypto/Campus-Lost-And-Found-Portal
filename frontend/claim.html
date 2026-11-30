@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -101,7 +102,6 @@
 </nav>
 
 <div class="container">
-
     <div class="card">
 
         <h1>Claim This Item</h1>
@@ -113,7 +113,6 @@
         </div>
 
         <form id="claimForm">
-
             <label>Your Claim Message</label>
 
             <textarea
@@ -123,18 +122,16 @@
             ></textarea>
 
             <button type="submit">Submit Claim</button>
-
         </form>
 
         <p id="message"></p>
 
     </div>
-
 </div>
 
 <script>
 
-const API = "http://localhost:3000/api";
+const API = "https://campus-lost-and-found-portal-40zz.onrender.com/api";
 
 const token = localStorage.getItem("token");
 
@@ -151,6 +148,11 @@ if (!token) {
 }
 
 async function loadItem() {
+
+    if (!itemId) {
+        itemDetails.textContent = "Item ID is missing.";
+        return;
+    }
 
     try {
 
@@ -171,15 +173,26 @@ async function loadItem() {
 
     } catch (error) {
 
-        itemDetails.innerHTML = "Unable to load item details.";
+        itemDetails.textContent = "Unable to load item details.";
 
     }
-
 }
 
 claimForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
+
+    if (!token) {
+        message.style.color = "#ff6b6b";
+        message.textContent = "Please login first.";
+        return;
+    }
+
+    if (!itemId) {
+        message.style.color = "#ff6b6b";
+        message.textContent = "Item ID is missing.";
+        return;
+    }
 
     const claimMessage = document.getElementById("claimMessage").value;
 
